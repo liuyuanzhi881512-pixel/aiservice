@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>AI 服务咨询 - 8000VIP服务</title>
+  <style>
+    * {
+      margin:0;
+      padding:0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #F0EAE4;
+      min-height: 100dvh;
+      color: #333;
+      overscroll-behavior: none;
+      padding-bottom: env(safe-area-inset-bottom);
+      font-size: 16px;
+    }
+
+    /* ===== 步骤指示器 ===== */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 16px 4px;
+      font-size: 13px;
+      color: #B0A898;
+    }
+    .step-bar .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .step-bar .step-num.active {
+      background: #D4A84C;
+      color: #fff;
+    }
+    .step-bar .step-num.inactive {
+      background: #E0D8CC;
+      color: #B0A898;
+    }
+    .step-bar .step-text { font-weight: 600; }
+    .step-bar .step-text.active { color: #5A453E; }
+    .step-bar .step-arrow { color: #D0C8B8; font-size: 12px; }
+
+    /* ===== 白卡片容器 ===== */
+    .section-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 18px 18px;
+      margin: 10px 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    /* ===== 产品选择（第一步） ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #FAF8F5;
+      border: 2px solid #E8E2DA;
+      border-radius: 14px;
+      padding: 18px 10px 14px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      -webkit-touch-callout: none;
+      user-select: none;
+      text-align: center;
+      min-height: 100px;
+    }
+    .product-card:active { transform: scale(0.97); }
+    .product-card.selected {
+      border-color: #D4A84C;
+      background: #FFFDF5;
+      box-shadow: 0 2px 12px rgba(212,168,76,0.15);
+    }
+
+    .product-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3A3530;
+      line-height: 1.4;
+    }
+
+    /* 虚线更多 */
+    .product-card.dashed {
+      border-style: dashed;
+      border-color: #D8D0C4;
+      background: #fff;
+    }
+    .product-card.dashed .product-name {
+      color: #A09888;
+      font-weight: 500;
+    }
+
+    /* ===== 问题列表（第二步） ===== */
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FAF8F5;
+      border: 2px solid #E8E2DA;
+      border-radius: 13px;
+      padding: 14px 6px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      -webkit-touch-callout: none;
+      user-select: none;
+      text-align: center;
+      min-height: 56px;
+      overflow: hidden;
+    }
+    .item-card:active { transform: scale(0.96); }
+    .item-card.selected {
+      border-color: #D4A84C;
+      background: #FFFDF5;
+      box-shadow: 0 2px 12px rgba(212,168,76,0.15);
+    }
+    .item-card.selected .card-text {
+      color: #D4A84C;
+    }
+
+    .item-card .card-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #3A3530;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-card.dashed {
+      border-style: dashed;
+      border-color: #D8D0C4;
+    }
+    .item-card.dashed .card-text {
+      color: #A09888;
+      font-weight: 500;
+    }
+
+    /* ===== 提示条 ===== */
+    .hint-bar {
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #A09080;
+    }
+    .hint-bar span { color: #D4A84C; font-weight: 600; }
+
+    /* ===== 表单卡片 ===== */
+    .form-section {
+      padding: 4px 14px 20px;
+    }
+
+    .form-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .form-card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #3A3530;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .form-card-subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #B0A898;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #7A7068;
+      margin-bottom: 6px;
+    }
+    .form-group label .required {
+      color: #E85A5A;
+      margin-left: 2px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid #E8E2DA;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #333;
+      outline: none;
+      background: #FAF8F5;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+    .form-input:focus {
+      border-color: #D4A84C;
+      box-shadow: 0 0 0 2px rgba(212,168,76,0.1);
+    }
+    .form-input::placeholder {
+      color: #C0B8A8;
+    }
+
+    textarea.form-input {
+      resize: none;
+      height: 100px;
+      line-height: 1.6;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: #3A3D4A;
+      color: #D4A84C;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      -webkit-touch-callout: none;
+      user-select: none;
+      margin-top: 6px;
+    }
+    .submit-btn:active {
+      transform: translateY(1px);
+      opacity: 0.9;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: rgba(40,38,36,0.92);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- 步骤指示器 -->
+  <div class="step-bar">
+    <span class="step-num active">1</span>
+    <span class="step-text active">选择 AI 产品</span>
+    <span class="step-arrow">›</span>
+    <span class="step-num inactive">2</span>
+    <span class="step-text">选择问题</span>
+  </div>
+
+  <!-- 第一步：选择产品 -->
+  <div class="section-card" id="step1Card">
+    <div class="product-grid">
+
+      <div class="product-card" data-product="openclaw" data-has-subs="true">
+        <div class="product-name">OpenClaw</div>
+      </div>
+
+      <div class="product-card" data-product="marvis" data-has-subs="true">
+        <div class="product-name">Marvis</div>
+      </div>
+
+      <div class="product-card" data-product="hermes" data-has-subs="true">
+        <div class="product-name">Hermes Agent</div>
+      </div>
+
+      <div class="product-card" data-product="claude" data-has-subs="true">
+        <div class="product-name">Claude</div>
+      </div>
+
+      <div class="product-card" data-product="ollama" data-has-subs="false">
+        <div class="product-name">Ollama</div>
+      </div>
+
+      <div class="product-card" data-product="lmstudio" data-has-subs="false">
+        <div class="product-name">LM Studio</div>
+      </div>
+
+      <div class="product-card" data-product="anythingllm" data-has-subs="false">
+        <div class="product-name">AnythingLLM</div>
+      </div>
+
+      <!-- 更多 -->
+      <div class="product-card dashed" data-product="other" data-has-subs="false">
+        <div class="product-name">更多 AI 需求</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 第二步：选择问题（默认隐藏） -->
+  <!-- OpenClaw 子项 -->
+  <div class="section-card hidden" id="openclawQuestions">
+    <div class="item-grid">
+      <div class="item-card" data-question="OpenClaw 本地安装协助">
+        <span class="card-text">本地安装协助</span>
+      </div>
+      <div class="item-card" data-question="OpenClaw 环境安全检查">
+        <span class="card-text">环境安全检查</span>
+      </div>
+      <div class="item-card" data-question="OpenClaw Skills 编写技巧">
+        <span class="card-text">Skills 编写技巧</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Marvis 子项 -->
+  <div class="section-card hidden" id="marvisQuestions">
+    <div class="item-grid">
+      <div class="item-card" data-question="Marvis 使用咨询">
+        <span class="card-text">Marvis 使用咨询</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card hidden" id="hermesQuestions">
+    <div class="item-grid">
+      <div class="item-card" data-question="Hermes Agent 安装体验协助">
+        <span class="card-text">安装体验协助</span>
+      </div>
+      <div class="item-card" data-question="Hermes Agent 使用技巧答疑">
+        <span class="card-text">使用技巧答疑</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claude 子项 -->
+  <div class="section-card hidden" id="claudeQuestions">
+    <div class="item-grid">
+      <div class="item-card" data-question="Claude 本地安装协助">
+        <span class="card-text">本地安装协助</span>
+      </div>
+      <div class="item-card" data-question="Claude 模型 APIKey 申请">
+        <span class="card-text">模型 APIKey</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示 -->
+  <div class="hint-bar">点击上方卡片可<span>自动填入</span>表单</div>
+
+  <!-- 表单区 -->
+  <div class="form-section">
+    <div class="form-card">
+      <h2>提交需求</h2>
+      <div class="form-card-subtitle">专员将在收到后尽快联系您</div>
+      <form id="applyForm">
+
+        <div class="form-group">
+          <label>您的企业微信英文名<span class="required">*</span></label>
+          <input type="text" class="form-input" id="weworkName" placeholder="例：patfootliu" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label>请描述您的 AI 需求<span class="required">*</span></label>
+          <textarea class="form-input" id="description" placeholder="例如：想了解如何本地部署 Ollama 运行大模型..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">提 交</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SCF_FUNCTION_URL = '{YOUR_SCF_FUNCTION_URL}';
+
+    let currentStep = 1; // 1=选产品, 2=选问题
+    let selectedProduct = null;
+    let selectedQuestion = null;
+
+    const stepNums = document.querySelectorAll('.step-bar .step-num');
+    const stepTexts = document.querySelectorAll('.step-bar .step-text');
+
+    function goToStep(step) {
+      currentStep = step;
+      // 更新步骤指示器
+      stepNums.forEach((el, i) => {
+        el.className = 'step-num ' + (i + 1 <= step ? 'active' : 'inactive');
+      });
+      stepTexts.forEach((el, i) => {
+        el.className = 'step-text ' + (i + 1 <= step ? 'active' : '');
+      });
+    }
+
+    // 产品卡片点击
+    document.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const product = card.dataset.product;
+        const hasSubs = card.dataset.hasSubs === 'true';
+
+        // 切换选中
+        document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedProduct = product;
+
+        if (hasSubs) {
+          // 有子项：进入第二步，显示对应问题
+          document.querySelectorAll('[id$=Questions]').forEach(el => el.classList.add('hidden'));
+          const qCard = document.getElementById(product + 'Questions');
+          if (qCard) {
+            qCard.classList.remove('hidden');
+            // 清除上次的选中
+            qCard.querySelectorAll('.item-card').forEach(c => c.classList.remove('selected'));
+          }
+          goToStep(2);
+          // 滚动到问题区
+          setTimeout(() => {
+            qCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        } else {
+          // 无子项：直接填入产品名并滚动到表单
+          selectedQuestion = product === 'other' ? '' : product;
+          const descField = document.getElementById('description');
+          descField.value = (selectedQuestion || '') + '\n\n';
+          document.querySelectorAll('[id$=Questions]').forEach(el => el.classList.add('hidden'));
+          goToStep(2);
+          setTimeout(() => {
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            descField.focus();
+          }, 100);
+        }
+      });
+    });
+
+    // 问题卡片点击（动态绑定）
+    document.querySelectorAll('.item-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const q = card.dataset.question || '';
+        if (!q) return;
+
+        const wasSelected = card.classList.contains('selected');
+        card.closest('.item-grid').querySelectorAll('.item-card').forEach(c => c.classList.remove('selected'));
+
+        if (!wasSelected) {
+          card.classList.add('selected');
+          selectedQuestion = q;
+          const descField = document.getElementById('description');
+          descField.value = q.replace(/[？?。]+$/, '') + '\n\n';
+          setTimeout(() => {
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            descField.focus();
+          }, 200);
+        } else {
+          selectedQuestion = null;
+        }
+      });
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    // 表单提交
+    document.getElementById('applyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('weworkName').value.trim();
+      const desc = document.getElementById('description').value.trim();
+
+      if (!name) { showToast('⚠️ 请填写企业微信英文名'); return; }
+      if (!desc) { showToast('⚠️ 请描述您的 AI 需求'); return; }
+
+      const btn = e.target.querySelector('.submit-btn');
+      btn.textContent = '提交中...';
+      btn.style.opacity = '0.6';
+
+      try {
+        const timeStr = new Date().toLocaleString('zh-CN');
+        const questionLine = selectedQuestion ? '\n> **选中问题：**' + selectedQuestion : '';
+        const message = {
+          msgtype: 'markdown',
+          markdown: {
+            content:
+              '**🤖 AI 服务新咨询**\n\n' +
+              '> **称呼：**' + name + '\n' +
+              '> **需求：**' + desc + '\n' +
+              questionLine +
+              '> **时间：**' + timeStr + '\n\n' +
+              '---\n' +
+              '<font color="info">8000VIP AI服务</font>'
+          }
+        };
+
+        const resp = await fetch(SCF_FUNCTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(message)
+        });
+
+        if (resp.ok) {
+          showToast('✅ 提交成功！专员会尽快联系您');
+          document.getElementById('applyForm').reset();
+          selectedQuestion = null;
+          selectedProduct = null;
+          document.querySelectorAll('.product-card.selected').forEach(c => c.classList.remove('selected'));
+          document.querySelectorAll('.item-card.selected').forEach(c => c.classList.remove('selected'));
+          document.querySelectorAll('[id$=Questions]').forEach(el => el.classList.add('hidden'));
+          goToStep(1);
+        } else {
+          throw new Error('HTTP ' + resp.status);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('❌ 提交失败，请稍后重试');
+      } finally {
+        btn.textContent = '提 交';
+        btn.style.opacity = '1';
+      }
+    });
+  </script>
+</body>
+</html>
