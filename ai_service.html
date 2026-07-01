@@ -60,16 +60,16 @@
     .section-card {
       background: #fff;
       border-radius: 18px;
-      padding: 22px 18px 18px;
+      padding: 16px 14px 14px;
       margin: 10px 14px;
       box-shadow: 0 2px 12px rgba(0,0,0,0.04);
     }
 
-    /* ===== 产品选择（第一步） ===== */
+    /* ===== 产品选择（第一步，紧凑） ===== */
     .product-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .product-card {
@@ -80,13 +80,13 @@
       background: #FAF8F5;
       border: 2px solid #E8E2DA;
       border-radius: 14px;
-      padding: 18px 10px 14px;
+      padding: 12px 8px 10px;
       cursor: pointer;
       transition: all 0.22s ease;
       -webkit-touch-callout: none;
       user-select: none;
       text-align: center;
-      min-height: 100px;
+      min-height: 56px;
     }
     .product-card:active { transform: scale(0.97); }
     .product-card.selected {
@@ -174,16 +174,26 @@
     }
     .hint-bar span { color: #D4A84C; font-weight: 600; }
 
-    /* ===== 表单卡片 ===== */
+    /* ===== 表单卡片（强化为焦点） ===== */
     .form-section {
       padding: 4px 14px 20px;
     }
 
     .form-card {
+      position: relative;
       background: #fff;
+      border: 1.5px solid #E8E2DA;
       border-radius: 18px;
       padding: 28px 22px 24px;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #D4A84C, #E8C97E);
     }
 
     .form-card h2 {
@@ -217,32 +227,49 @@
       margin-left: 2px;
     }
 
-    .form-input {
-      width: 100%;
-      padding: 13px 16px;
+    /* 文本框 + 浮层引导 */
+    .textarea-wrapper {
+      position: relative;
       border: 2px solid #E8E2DA;
       border-radius: 12px;
-      font-size: 15px;
-      color: #333;
-      outline: none;
       background: #FAF8F5;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      -webkit-appearance: none;
-      font-family: inherit;
+      min-height: 180px;
     }
-    .form-input:focus {
+    .textarea-wrapper:focus-within {
       border-color: #D4A84C;
       box-shadow: 0 0 0 2px rgba(212,168,76,0.1);
     }
-    .form-input::placeholder {
+    .textarea-wrapper textarea {
+      width: 100%;
+      min-height: 150px;
+      border: none;
+      background: transparent;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: #333;
+      outline: none;
+      resize: none;
+      line-height: 1.6;
+      font-family: inherit;
+    }
+    .textarea-wrapper textarea::placeholder {
       color: #C0B8A8;
     }
 
-    textarea.form-input {
-      resize: none;
-      height: 100px;
-      line-height: 1.6;
+    .guide-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #9A9088;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
+    .guide-overlay.hidden { display: none; }
+    .guide-overlay strong { color: #D4A84C; }
 
     .submit-btn {
       width: 100%;
@@ -321,20 +348,24 @@
         <div class="product-name">Claude</div>
       </div>
 
-      <div class="product-card" data-product="ollama" data-has-subs="false">
+      <div class="product-card" data-product="ollama" data-has-subs="false"
+        data-placeholder="例如：电脑配置___（CPU/显卡型号/内存），想在本地跑多大的模型（7B/14B/70B）|例如：是否已安装，卡在哪一步（下载模型/启动/调用）|例如：希望用命令行还是图形界面，是否需要接入其他应用">
         <div class="product-name">Ollama</div>
       </div>
 
-      <div class="product-card" data-product="lmstudio" data-has-subs="false">
+      <div class="product-card" data-product="lmstudio" data-has-subs="false"
+        data-placeholder="例如：系统___（Windows/Mac），显卡型号___，显存约___GB|例如：想加载多大的模型，主要用于聊天还是 API 调用|例如：是否遇到加载慢/显存不足/中文乱码">
         <div class="product-name">LM Studio</div>
       </div>
 
-      <div class="product-card" data-product="anythingllm" data-has-subs="false">
+      <div class="product-card" data-product="anythingllm" data-has-subs="false"
+        data-placeholder="例如：想搭建私有知识库，文档类型___（PDF/Word/网页）|例如：部署方式___（本地/内网服务器/云），团队人数约___|例如：是否需要联网检索/多用户权限管理">
         <div class="product-name">AnythingLLM</div>
       </div>
 
       <!-- 更多 -->
-      <div class="product-card dashed" data-product="other" data-has-subs="false">
+      <div class="product-card dashed" data-product="other" data-has-subs="false"
+        data-placeholder="例如：想了解/试用___（具体 AI 产品/能力）|例如：使用场景___（办公/写作/画图/编程/数据分析）|例如：当前是否已有人在用，期望达到什么效果">
         <div class="product-name">更多 AI 需求</div>
       </div>
 
@@ -345,13 +376,16 @@
   <!-- OpenClaw 子项 -->
   <div class="section-card hidden" id="openclawQuestions">
     <div class="item-grid">
-      <div class="item-card" data-question="OpenClaw 本地安装协助">
+      <div class="item-card" data-question="OpenClaw 本地安装协助"
+        data-placeholder="例如：系统___（Windows/Mac/Linux），安装到哪一步报错|例如：是否缺少依赖（Node/Python/网络），报错信息截图|例如：希望本地跑起来后能做什么（自动化/问答/接入）">
         <span class="card-text">本地安装协助</span>
       </div>
-      <div class="item-card" data-question="OpenClaw 环境安全检查">
+      <div class="item-card" data-question="OpenClaw 环境安全检查"
+        data-placeholder="例如：当前 OpenClaw 已接入哪些工具/账号|例如：担心的风险___（数据泄露/越权/外网访问）|例如：希望做一次性检查还是定期巡检">
         <span class="card-text">环境安全检查</span>
       </div>
-      <div class="item-card" data-question="OpenClaw Skills 编写技巧">
+      <div class="item-card" data-question="OpenClaw Skills 编写技巧"
+        data-placeholder="例如：想实现什么自动化能力___|例如：是否已有参考 Skill，卡在哪儿|例如：希望协助编写还是讲解思路">
         <span class="card-text">Skills 编写技巧</span>
       </div>
     </div>
@@ -360,7 +394,8 @@
   <!-- Marvis 子项 -->
   <div class="section-card hidden" id="marvisQuestions">
     <div class="item-grid">
-      <div class="item-card" data-question="Marvis 使用咨询">
+      <div class="item-card" data-question="Marvis 使用咨询"
+        data-placeholder="例如：想用 Marvis 做什么___（知识管理/问答/接入业务）|例如：当前使用方式___（网页/客户端/API）|例如：遇到的困惑或想优化的点">
         <span class="card-text">Marvis 使用咨询</span>
       </div>
     </div>
@@ -368,10 +403,12 @@
 
   <div class="section-card hidden" id="hermesQuestions">
     <div class="item-grid">
-      <div class="item-card" data-question="Hermes Agent 安装体验协助">
+      <div class="item-card" data-question="Hermes Agent 安装体验协助"
+        data-placeholder="例如：系统___，安装到哪一步卡住|例如：是否缺少运行环境，报错信息|例如：希望跑通后能完成什么任务">
         <span class="card-text">安装体验协助</span>
       </div>
-      <div class="item-card" data-question="Hermes Agent 使用技巧答疑">
+      <div class="item-card" data-question="Hermes Agent 使用技巧答疑"
+        data-placeholder="例如：想用 Hermes 做___（任务编排/多 Agent/接入工具）|例如：当前卡在哪儿，期望效果|例如：是否需要示例配置或最佳实践">
         <span class="card-text">使用技巧答疑</span>
       </div>
     </div>
@@ -380,17 +417,19 @@
   <!-- Claude 子项 -->
   <div class="section-card hidden" id="claudeQuestions">
     <div class="item-grid">
-      <div class="item-card" data-question="Claude 本地安装协助">
+      <div class="item-card" data-question="Claude 本地安装协助"
+        data-placeholder="例如：系统___，想用哪种方式（官方客户端/API/第三方）|例如：卡在哪一步，报错信息|例如：主要用于___（写作/编程/分析）">
         <span class="card-text">本地安装协助</span>
       </div>
-      <div class="item-card" data-question="Claude 模型 APIKey 申请">
+      <div class="item-card" data-question="Claude 模型 APIKey 申请"
+        data-placeholder="例如：用途___（开发/个人试用/内部工具）|例如：是否有境外手机号/邮箱用于注册|例如：是否需要协助配置额度与计费">
         <span class="card-text">模型 APIKey</span>
       </div>
     </div>
   </div>
 
   <!-- 提示 -->
-  <div class="hint-bar">点击上方卡片可<span>自动填入</span>表单</div>
+  <div class="hint-bar">点击卡片可<span>查看填写示例</span></div>
 
   <!-- 表单区 -->
   <div class="form-section">
@@ -400,16 +439,14 @@
       <form id="applyForm">
 
         <div class="form-group">
-          <label>您的企业微信英文名<span class="required">*</span></label>
-          <input type="text" class="form-input" id="weworkName" placeholder="例：patfootliu" autocomplete="off">
-        </div>
-
-        <div class="form-group">
           <label>请描述您的 AI 需求<span class="required">*</span></label>
-          <textarea class="form-input" id="description" placeholder="例如：想了解如何本地部署 Ollama 运行大模型..."></textarea>
+          <div class="textarea-wrapper">
+            <div class="guide-overlay" id="guideOverlay">点击上方卡片可查看填写示例，或直接描述您的需求</div>
+            <textarea id="description" placeholder=""></textarea>
+          </div>
         </div>
 
-        <button type="submit" class="submit-btn">提 交</button>
+        <button type="submit" class="submit-btn">通知专员</button>
       </form>
     </div>
   </div>
@@ -427,9 +464,29 @@
     const stepNums = document.querySelectorAll('.step-bar .step-num');
     const stepTexts = document.querySelectorAll('.step-bar .step-text');
 
+    // 浮层引导
+    const descField = document.getElementById('description');
+    const guideOverlay = document.getElementById('guideOverlay');
+    const PLACEHOLDER_DEFAULT = '点击上方卡片可查看填写示例，或直接描述您的需求';
+    let lastGuide = null;
+
+    function showGuide(question, placeholder) {
+      lastGuide = { question, placeholder };
+      const guideHtml = (placeholder || '').replace(/\|/g, '<br>');
+      guideOverlay.innerHTML = '<strong>' + question + '</strong><br><br>' + guideHtml;
+      guideOverlay.classList.remove('hidden');
+      descField.placeholder = '';
+    }
+    function restoreGuide() {
+      if (lastGuide) showGuide(lastGuide.question, lastGuide.placeholder);
+      else { guideOverlay.classList.add('hidden'); descField.placeholder = PLACEHOLDER_DEFAULT; }
+    }
+    descField.addEventListener('focus', () => guideOverlay.classList.add('hidden'));
+    descField.addEventListener('input', () => { if (descField.value.trim()) guideOverlay.classList.add('hidden'); });
+    descField.addEventListener('blur', () => { if (!descField.value.trim()) restoreGuide(); });
+
     function goToStep(step) {
       currentStep = step;
-      // 更新步骤指示器
       stepNums.forEach((el, i) => {
         el.className = 'step-num ' + (i + 1 <= step ? 'active' : 'inactive');
       });
@@ -444,7 +501,6 @@
         const product = card.dataset.product;
         const hasSubs = card.dataset.hasSubs === 'true';
 
-        // 切换选中
         document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
         card.classList.add('selected');
         selectedProduct = product;
@@ -455,30 +511,26 @@
           const qCard = document.getElementById(product + 'Questions');
           if (qCard) {
             qCard.classList.remove('hidden');
-            // 清除上次的选中
             qCard.querySelectorAll('.item-card').forEach(c => c.classList.remove('selected'));
           }
           goToStep(2);
-          // 滚动到问题区
           setTimeout(() => {
             qCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 100);
         } else {
-          // 无子项：直接填入产品名并滚动到表单
+          // 无子项：直接展示该产品的填写示例
           selectedQuestion = product === 'other' ? '' : product;
-          const descField = document.getElementById('description');
-          descField.value = (selectedQuestion || '') + '\n\n';
+          showGuide(card.querySelector('.product-name').textContent, card.dataset.placeholder || '');
           document.querySelectorAll('[id$=Questions]').forEach(el => el.classList.add('hidden'));
           goToStep(2);
           setTimeout(() => {
             document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            descField.focus();
           }, 100);
         }
       });
     });
 
-    // 问题卡片点击（动态绑定）
+    // 问题卡片点击
     document.querySelectorAll('.item-card').forEach(card => {
       card.addEventListener('click', () => {
         const q = card.dataset.question || '';
@@ -490,11 +542,9 @@
         if (!wasSelected) {
           card.classList.add('selected');
           selectedQuestion = q;
-          const descField = document.getElementById('description');
-          descField.value = q.replace(/[？?。]+$/, '') + '\n\n';
+          showGuide(q, card.dataset.placeholder || '');
           setTimeout(() => {
             document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            descField.focus();
           }, 200);
         } else {
           selectedQuestion = null;
@@ -513,14 +563,12 @@
     document.getElementById('applyForm').addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const name = document.getElementById('weworkName').value.trim();
       const desc = document.getElementById('description').value.trim();
 
-      if (!name) { showToast('⚠️ 请填写企业微信英文名'); return; }
       if (!desc) { showToast('⚠️ 请描述您的 AI 需求'); return; }
 
       const btn = e.target.querySelector('.submit-btn');
-      btn.textContent = '提交中...';
+      btn.textContent = '通知中...';
       btn.style.opacity = '0.6';
 
       try {
@@ -531,7 +579,6 @@
           markdown: {
             content:
               '**🤖 AI 服务新咨询**\n\n' +
-              '> **称呼：**' + name + '\n' +
               '> **需求：**' + desc + '\n' +
               questionLine +
               '> **时间：**' + timeStr + '\n\n' +
@@ -546,23 +593,27 @@
           body: JSON.stringify(message)
         });
 
-        if (resp.ok) {
+        const result = await resp.json();
+        if (result.errcode === 0) {
           showToast('✅ 提交成功！专员会尽快联系您');
           document.getElementById('applyForm').reset();
           selectedQuestion = null;
           selectedProduct = null;
+          lastGuide = null;
+          guideOverlay.classList.add('hidden');
+          descField.placeholder = PLACEHOLDER_DEFAULT;
           document.querySelectorAll('.product-card.selected').forEach(c => c.classList.remove('selected'));
           document.querySelectorAll('.item-card.selected').forEach(c => c.classList.remove('selected'));
           document.querySelectorAll('[id$=Questions]').forEach(el => el.classList.add('hidden'));
           goToStep(1);
         } else {
-          throw new Error('HTTP ' + resp.status);
+          showToast('提交失败：' + (result.errmsg || '未知错误'));
         }
       } catch (err) {
         console.error(err);
         showToast('❌ 提交失败，请稍后重试');
       } finally {
-        btn.textContent = '提 交';
+        btn.textContent = '通知专员';
         btn.style.opacity = '1';
       }
     });
